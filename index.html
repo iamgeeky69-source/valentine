@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: #fff5f7;
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+
+        .cursive {
+            font-family: 'Pacifico', cursive;
+        }
+
+        .crash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #0000aa;
+            color: white;
+            font-family: monospace;
+            padding: 40px;
+            display: none;
+            z-index: 1000;
+            cursor: none;
+        }
+
+        .heart-float {
+            position: absolute;
+            pointer-events: none;
+            animation: float 4s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-10vh) rotate(360deg); }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid #ffb7c5;
+        }
+
+        .button-pop {
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .button-pop:hover {
+            transform: scale(1.1);
+        }
+
+        .shake {
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10px { transform: translate(-1px, -2px) rotate(-1deg); }
+            20px { transform: translate(-3px, 0px) rotate(1deg); }
+            30px { transform: translate(3px, 2px) rotate(0deg); }
+            40px { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <!-- Blue Screen of Death (Crash) -->
+    <div id="crashScreen" class="crash-screen">
+        <p class="text-2xl mb-8">:(</p>
+        <p class="text-xl mb-4">Your PC ran into a problem and needs to restart. We're just collecting some error info, and then we'll restart for you.</p>
+        <p class="mb-8">0% complete</p>
+        <p class="text-sm">If you'd like to know more, you can search online later for this error: ERROR_VALENTINE_NOT_FOUND</p>
+        <div id="progress" class="mt-4">Initializing system recovery...</div>
+    </div>
+
+    <!-- Main Container -->
+    <div id="mainContainer" class="w-full max-w-md p-6">
+        
+        <!-- Step 1: The Question -->
+        <div id="step1" class="glass-card rounded-3xl p-8 text-center shadow-2xl relative overflow-hidden">
+            <div class="text-6xl mb-6">💝</div>
+            <h1 class="cursive text-4xl text-pink-600 mb-8">Will you be my Valentine?</h1>
+            <div class="flex justify-center gap-4">
+                <button onclick="handleYes()" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-10 rounded-full shadow-lg button-pop text-xl">
+                    Yes!
+                </button>
+                <button id="noBtn" onclick="handleNo()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-10 rounded-full shadow-lg transition-all duration-300 text-xl">
+                    No
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: What do you like? -->
+        <div id="step2" class="hidden glass-card rounded-3xl p-8 text-center shadow-2xl">
+            <h2 class="text-2xl font-bold text-pink-600 mb-6">Yay! What kind of vibes do you like?</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="savePref('vibe', 'Romantic & Cozy')" class="p-4 border-2 border-pink-200 rounded-xl hover:bg-pink-100 transition-colors">🕯️ Romantic</button>
+                <button onclick="savePref('vibe', 'Fun & Adventurous')" class="p-4 border-2 border-pink-200 rounded-xl hover:bg-pink-100 transition-colors">🎢 Fun</button>
+                <button onclick="savePref('vibe', 'Chill & Relaxed')" class="p-4 border-2 border-pink-200 rounded-xl hover:bg-pink-100 transition-colors">🛋️ Chill</button>
+                <button onclick="savePref('vibe', 'Fancy & Upscale')" class="p-4 border-2 border-pink-200 rounded-xl hover:bg-pink-100 transition-colors">✨ Fancy</button>
+            </div>
+        </div>
+
+        <!-- Step 3: What to eat? -->
+        <div id="step3" class="hidden glass-card rounded-3xl p-8 text-center shadow-2xl">
+            <h2 class="text-2xl font-bold text-pink-600 mb-6">And what are we eating? 😋</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="savePref('food', 'Sushi / Japanese')" class="p-4 border-2 border-pink-200 rounded-xl hover:bg-pink-100 transition-colors">🍣 Sushi</button>
+                <button onclick="savePref('food', 'Pasta / Italian')" class="p-4 border-2 border-pink-200 rounded-xl hover:bg-pink-100 transition-colors">🍝 Pasta</button>
+                <button onclick="savePref('food', 'Steakhouse')" class="p-4 border-2 border-pink-200 rounded-xl hover:bg-pink-100 transition-colors">🥩 Steak</button>
+                <button onclick="savePref('food', 'Dessert & Coffee')" class="p-4 border-2 border-pink-200 rounded-xl hover:bg-pink-100 transition-colors">🍦 Dessert</button>
+            </div>
+            <input type="text" id="customFood" placeholder="Other preference..." class="mt-4 w-full p-3 border-2 border-pink-100 rounded-xl focus:outline-none focus:border-pink-300">
+            <button onclick="savePref('food', document.getElementById('customFood').value || 'Surprise me!')" class="mt-4 w-full bg-pink-500 text-white py-3 rounded-xl font-bold">Next</button>
+        </div>
+
+        <!-- Step 4: Phone Number -->
+        <div id="step4" class="hidden glass-card rounded-3xl p-8 text-center shadow-2xl">
+            <h2 class="text-2xl font-bold text-pink-600 mb-6">Can I have your number? 📞</h2>
+            <p class="text-sm text-gray-500 mb-4">So I can call you and hear your beautiful voice!</p>
+            <input type="tel" id="phoneNumber" placeholder="Your phone number..." class="w-full p-3 border-2 border-pink-100 rounded-xl focus:outline-none focus:border-pink-300 text-center text-xl">
+            <button onclick="savePref('phone', document.getElementById('phoneNumber').value)" class="mt-6 w-full bg-pink-500 text-white py-3 rounded-xl font-bold shadow-lg button-pop">Save & Continue</button>
+        </div>
+
+        <!-- Step 5: Pickup Point -->
+        <div id="step5" class="hidden glass-card rounded-3xl p-8 text-center shadow-2xl">
+            <h2 class="text-2xl font-bold text-pink-600 mb-6">Where should I pick you up? 🚗</h2>
+            <input type="text" id="pickupPoint" placeholder="Address or landmark..." class="w-full p-3 border-2 border-pink-100 rounded-xl focus:outline-none focus:border-pink-300 text-center">
+            <button onclick="savePref('pickup', document.getElementById('pickupPoint').value)" class="mt-6 w-full bg-pink-500 text-white py-3 rounded-xl font-bold shadow-lg button-pop">Finish Planning! ✨</button>
+        </div>
+
+        <!-- Step 6: Final Message -->
+        <div id="step6" class="hidden glass-card rounded-3xl p-8 text-center shadow-2xl">
+            <div class="text-5xl mb-4">💌</div>
+            <h2 class="cursive text-3xl text-pink-600 mb-4">It's a Date!</h2>
+            <div id="summary" class="text-left bg-pink-50 p-4 rounded-xl mb-6 text-gray-700 border border-pink-100 space-y-2">
+                <!-- Summary will be injected here -->
+            </div>
+            <p class="text-pink-500 font-bold italic mb-6">See you soon!</p>
+            <button onclick="window.location.reload()" class="text-sm text-gray-400 underline">Start over</button>
+        </div>
+
+    </div>
+
+    <script>
+        const dateData = {
+            vibe: "",
+            food: "",
+            phone: "",
+            pickup: ""
+        };
+
+        let noCount = 0;
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-float');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+
+        setInterval(createHeart, 300);
+
+        function handleNo() {
+            noCount++;
+            const noBtn = document.getElementById('noBtn');
+            
+            if (noCount === 1) {
+                noBtn.innerText = "Are you sure?";
+                noBtn.style.transform = "scale(0.9)";
+            } else if (noCount === 2) {
+                noBtn.innerText = "Really sure??";
+                noBtn.classList.add('shake');
+            } else {
+                triggerCrash();
+            }
+        }
+
+        function triggerCrash() {
+            document.getElementById('mainContainer').style.display = 'none';
+            const crash = document.getElementById('crashScreen');
+            crash.style.display = 'block';
+            
+            let percent = 0;
+            const progress = document.getElementById('progress');
+            
+            const interval = setInterval(() => {
+                percent += Math.floor(Math.random() * 10) + 1;
+                if (percent >= 100) {
+                    percent = 100;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                }
+                progress.innerText = `CRITICAL_PROCESS_DIED: RESTARTING... ${percent}%`;
+            }, 200);
+        }
+
+        function handleYes() {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            document.body.style.background = "#ffe4e9";
+        }
+
+        function savePref(key, value) {
+            dateData[key] = value || "Not specified";
+            
+            if (key === 'vibe') {
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step3').classList.remove('hidden');
+            } else if (key === 'food') {
+                document.getElementById('step3').classList.add('hidden');
+                document.getElementById('step4').classList.remove('hidden');
+            } else if (key === 'phone') {
+                document.getElementById('step4').classList.add('hidden');
+                document.getElementById('step5').classList.remove('hidden');
+            } else if (key === 'pickup') {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('step5').classList.add('hidden');
+            document.getElementById('step6').classList.remove('hidden');
+            
+            const summary = document.getElementById('summary');
+            summary.innerHTML = `
+                <p><strong>Vibe:</strong> ${dateData.vibe}</p>
+                <p><strong>Food:</strong> ${dateData.food}</p>
+                <p><strong>Phone:</strong> ${dateData.phone}</p>
+                <p><strong>Pickup:</strong> ${dateData.pickup}</p>
+                <p class="mt-2 text-xs text-gray-400 border-t border-pink-200 pt-2 text-center">Locked in with love ❤️</p>
+            `;
+
+            // Visual celebration
+            for(let i=0; i<30; i++) {
+                setTimeout(createHeart, i * 50);
+            }
+        }
+    </script>
+</body>
+</html>
